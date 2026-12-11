@@ -10,14 +10,12 @@ import {
 } from "react";
 import { gsap } from "gsap";
 import Image from "next/image";
-import { MagneticButton } from "@/components/ui/magnetic-button";
 import { navItems, siteConfig } from "@/lib/constants";
 import { smoothScrollToHash } from "@/lib/utils";
 
 interface StickyHeaderProps {
   visible: boolean;
   onJoinSlackClick?: () => void;
-  onGiveClick?: () => void;
 }
 
 function RollingLink({
@@ -189,7 +187,6 @@ function HoverLine({ containerRef }: { containerRef: RefObject<HTMLElement> }) {
 export function StickyHeader({
   visible,
   onJoinSlackClick,
-  onGiveClick,
 }: StickyHeaderProps) {
   const headerRef = useRef<HTMLDivElement>(null);
   const navRef = useRef<HTMLElement>(null);
@@ -285,23 +282,25 @@ export function StickyHeader({
           data-sticky-header-bar
           className="container flex items-center justify-between rounded-2xl border border-zinc-200/60 bg-white/80 py-3 shadow-glass backdrop-blur-xl"
         >
-          <button
-            type="button"
-            className="flex shrink-0 items-center"
-            onClick={() => smoothScrollToHash("#about")}
-            aria-label="Go to about section"
-          >
-            <Image
-              src="/assets/CPVC_Full_Cropped.png"
-              alt="Cal Poly Vibe Coding Club logo"
-              width={743}
-              height={214}
-              className="h-auto w-[112px] sm:w-[126px] md:w-[148px] lg:w-[158px]"
-              sizes="(max-width: 640px) 112px, (max-width: 768px) 126px, (max-width: 1280px) 148px, 158px"
-              unoptimized
-              priority
-            />
-          </button>
+          <div className="flex md:flex-1">
+            <button
+              type="button"
+              className="flex shrink-0 items-center"
+              onClick={() => smoothScrollToHash("#about")}
+              aria-label="Go to about section"
+            >
+              <Image
+                src="/assets/CPVC_Full_Cropped.png"
+                alt="Cal Poly Vibe Coding Club logo"
+                width={743}
+                height={214}
+                className="h-auto w-[112px] sm:w-[126px] md:w-[148px] lg:w-[158px]"
+                sizes="(max-width: 640px) 112px, (max-width: 768px) 126px, (max-width: 1280px) 148px, 158px"
+                unoptimized
+                priority
+              />
+            </button>
+          </div>
 
           <nav
             ref={navRef}
@@ -316,44 +315,15 @@ export function StickyHeader({
                 onClick={
                   item.href === siteConfig.slackInviteUrl
                     ? onJoinSlackClick
-                    : item.href === siteConfig.givingUrl
-                      ? onGiveClick
-                      : undefined
+                    : undefined
                 }
               />
             ))}
             <HoverLine containerRef={navRef} />
           </nav>
 
-          <div className="hidden md:block">
-            <MagneticButton
-              onClick={() => {
-                window.location.assign(siteConfig.memberPortalUrl);
-              }}
-              className="btn btn-primary rounded-md group cursor-pointer"
-            >
-              <span
-                className="relative z-10 flex items-center gap-1.5"
-                style={{ fontWeight: 500 }}
-              >
-                Student Portal
-                <svg
-                  className="h-3.5 w-3.5 transition-transform duration-200 group-hover:-translate-y-0.5 group-hover:translate-x-0.5"
-                  fill="none"
-                  viewBox="0 0 24 24"
-                  stroke="currentColor"
-                  strokeWidth={2.5}
-                  aria-hidden
-                >
-                  <path
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    d="M7 17L17 7M17 7H7M17 7v10"
-                  />
-                </svg>
-              </span>
-            </MagneticButton>
-          </div>
+          {/* Mirrors the logo's width so the nav stays centered. */}
+          <div aria-hidden="true" className="hidden md:block md:flex-1" />
 
           <button
             className="flex h-8 w-8 cursor-pointer flex-col items-end justify-center gap-[5px] md:hidden"
@@ -400,11 +370,6 @@ export function StickyHeader({
                     onJoinSlackClick?.();
                     return;
                   }
-                  if (item.href === siteConfig.givingUrl) {
-                    event.preventDefault();
-                    onGiveClick?.();
-                    return;
-                  }
                   if (!item.href.startsWith("#")) {
                     return;
                   }
@@ -416,17 +381,6 @@ export function StickyHeader({
                 {item.label}
               </a>
             ))}
-            <button
-              className="btn btn-primary mt-2 w-full"
-              style={{ fontWeight: 500 }}
-              onClick={() => {
-                setMobileOpen(false);
-                window.location.assign(siteConfig.memberPortalUrl);
-              }}
-              type="button"
-            >
-              Student Portal
-            </button>
           </div>
         )}
       </div>

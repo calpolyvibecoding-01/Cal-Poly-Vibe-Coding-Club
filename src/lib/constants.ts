@@ -13,36 +13,7 @@ export const siteConfig = {
   /** Cal Poly's official giving page, pre-filled for CPVC (Orfalea College of Business). */
   givingUrl:
     "https://giving.calpoly.edu/orfalea-college-of-business?desid=7410&desname=Cal%20Poly%20Vibe%20Coding%20Club&appealid=2466&campaignid=91",
-  /** PayPal page for one-off/in-kind sponsor contributions. */
-  sponsorPaypalUrl: "https://www.paypal.com/ncp/payment/L35E9LN4RFHY6",
-  /**
-   * The member app — sign-up, login, the build board, profile editing. A
-   * SEPARATE Next.js deployment, proxied to look like a path on this site
-   * (see next.config.ts's rewrites()) rather than linked to as a different
-   * domain — by request, nothing about the URL bar should read as "left
-   * the club's site."
-   *
-   * Points at /portal/join, NOT /portal/login: a signed-out visitor hitting
-   * /portal/login sees a LOG IN form, asking for credentials someone who has
-   * never had an account does not have — the opposite of "create account is
-   * the default." /portal/join is the smart-redirect route built for exactly
-   * this: signed in -> straight to /portal/me (their dashboard), signed out
-   * -> the bare /portal sign-up. One URL correctly serves both "I'm new" and
-   * "take me to my dashboard" depending on whether a session cookie is
-   * already there.
-   *
-   * This is now the header's PRIMARY call-to-action ("Student Portal"), not
-   * a nav item — see StickyHeader, where both the desktop button and the
-   * mobile menu button navigate here directly. The old "Portal" nav tab and
-   * "Join Us" button have swapped destinations entirely: Slack is the nav
-   * item now, the member app is the CTA. By request.
-   */
-  memberPortalUrl: "/portal/join",
-  /**
-   * The AI Hackathon registration app — a SEPARATE deployment (its own
-   * Supabase backend and Vercel project "ai-hackathon-registration"), shown
-   * at /hackathon through the rewrite in next.config.ts, like /portal.
-   */
+  /** The AI Hackathon recap page (a native route, src/app/hackathon). */
   hackathonUrl: "/hackathon",
 };
 
@@ -52,23 +23,15 @@ export const navItems = [
   { label: "Leadership", href: "#leadership" },
   { label: "AI Hackathon", href: siteConfig.hackathonUrl },
   { label: "Contact", href: "#contact" },
-  // Was "Portal" -> memberPortalUrl; now "Stay Connected" -> the Slack
-  // invite. The header's CTA button took over the member-app link (see
-  // memberPortalUrl's comment) and this nav item took over what "Join Us"
-  // used to do — by request, a straight swap of the two destinations.
-  //
-  // The href IS the real Slack URL (not a "#" placeholder), so this still
+  // "Stay Connected" -> the Slack invite. The href IS the real Slack URL (not a "#" placeholder), so this still
   // works as a plain link with JS disabled or opened in a new tab. With JS,
   // StickyHeader intercepts a click on this exact href and opens the richer
   // Slack invite MODAL instead (meeting time, the interest-form alternative)
   // — see the `item.href === siteConfig.slackInviteUrl` checks there, the
   // same pattern the "#hash vs. real URL" branch already used for this spot.
   { label: "Stay Connected", href: siteConfig.slackInviteUrl },
-  // "Give" -> the support popup (Giving link + Sponsor PayPal). The href is
-  // the real Cal Poly giving URL so it still works with JS disabled; with JS,
-  // StickyHeader intercepts the click and opens the popup instead (same
-  // pattern as the Slack item above).
-  { label: "Give", href: siteConfig.givingUrl },
+  // "Give" -> the /give page (general giving link).
+  { label: "Give", href: "/give" },
 ] as const;
 
 export const activities = [
@@ -83,10 +46,10 @@ export const activities = [
   {
     title: "Hackathons",
     description:
-      "Our first hackathon, AI HACKATHON, is a weekend-long build sprint co-hosted with the Orfalea College of Business and the Cal Poly Entrepreneurs.",
+      "Our first hackathon, the CPVC × OCOB × CPE AI Hackathon, brought Cal Poly students from every major together for a weekend of building with AI. It was the largest hackathon in Cal Poly history, co-hosted with the Orfalea College of Business and Cal Poly Entrepreneurs.",
     schedule: "November 13–15, 2026",
     href: siteConfig.hackathonUrl,
-    cta: "Register for AI Hackathon",
+    cta: "See the recap",
     glowColor: [84, 107, 133] as [number, number, number],
     icon: "sparkles" as const,
   },
